@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Физика 8 класс: Тренажёр формул</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: #f0f4f8;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container { max-width: 850px; width: 100%; }
+        h1 { color: #2c3e50; text-align: center; margin-bottom: 30px; text-transform: uppercase; letter-spacing: 2px; }
+        h2 { 
+            background: #34495e; 
+            color: white; 
+            padding: 10px 20px; 
+            border-radius: 8px; 
+            margin-top: 40px;
+            font-size: 1.2em;
+        }
+        .task-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+            margin-top: 15px;
+        }
+        .task-card {
+            position: relative;
+            background: white;
+            padding: 25px 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-left: 5px solid #3498db;
+        }
+        /* Тот самый уголочек с формулой */
+        .formula-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: #e1f5fe;
+            color: #0288d1;
+            padding: 5px 15px;
+            border-radius: 0 12px 0 12px;
+            font-weight: bold;
+            font-family: "Times New Roman", serif;
+            font-style: italic;
+            font-size: 1.1em;
+            border-bottom: 1px solid #b3e5fc;
+            border-left: 1px solid #b3e5fc;
+        }
+        .task-text { font-size: 1.1em; margin-bottom: 15px; color: #34495e; padding-right: 80px; }
+        .input-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+        input { 
+            padding: 10px; 
+            border: 2px solid #dee2e6; 
+            border-radius: 6px; 
+            width: 100px; 
+            font-size: 1em;
+            outline: none;
+        }
+        input:focus { border-color: #3498db; }
+        button {
+            background: #27ae60;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        button:hover { background: #219150; }
+        .feedback { margin-top: 10px; font-weight: bold; }
+        .ok { color: #27ae60; }
+        .err { color: #e74c3c; }
+        .unit { font-weight: bold; color: #7f8c8d; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Тренажёр по физике</h1>
+
+    <h2>Раздел 1: Закон Ома (I = U / R)</h2>
+    <div id="group1" class="task-grid"></div>
+
+    <h2>Раздел 2: Параметры проводника ($R = \rho \cdot l / S$)</h2>
+    <div id="group2" class="task-grid"></div>
+</div>
+
+<script>
+// Данные по материалам (удельное сопротивление)
+const dataRho = [
+    { name: "меди", val: 0.017 },
+    { name: "алюминия", val: 0.028 },
+    { name: "железа", val: 0.1 },
+    { name: "никелина", val: 0.4 },
+    { name: "нихрома", val: 1.1 }
+];
+
+function check(id, correct) {
+    const user = parseFloat(document.getElementById('in-'+id).value);
+    const msg = document.getElementById('msg-'+id);
+    if (Math.abs(user - correct) < 0.05) {
+        msg.innerHTML = "✅ Правильно!";
+        msg.className = "feedback ok";
+    } else {
+        msg.innerHTML = "❌ Ошибка! Верный ответ: " + correct;
+        msg.className = "feedback err";
+    }
+}
+
+function renderTask(id, text, formula, ans, unit, container) {
+    const html = `
+        <div class="task-card">
+            <div class="formula-badge">${formula}</div>
+            <div class="task-text"><b>№${id}.</b> ${text}</div>
+            <div class="input-row">
+                <input type="number" step="0.01" id="in-${id}" placeholder="Ответ">
+                <span class="unit">${unit}</span>
+                <button onclick="check(${id}, ${ans})">Проверить</button>
+            </div>
+            <div id="msg-${id}" class="feedback"></div>
+        </div>
+    `;
+    container.innerHTML += html;
+}
+
+// ГЕНЕРАЦИЯ ЗАДАЧ
+const g1 = document.getElementById('group1');
+const g2 = document.getElementById('group2');
+
+// Секция 1: 20 задач
+for (let i = 1; i <= 20; i++) {
+    let u = Math.floor(Math.random() * 200 + 10);
+    let r = Math.floor(Math.random() * 50 + 2);
+    let cur = parseFloat((u / r).toFixed(2));
+    
+    let mode = i % 3;
+    if (mode === 1) {
+        renderTask(i, `Напряжение в цепи ${u} В, сопротивление ${r} Ом. Найти силу тока.`, "I = U / R", cur, "А", g1);
+    } else if (mode === 2) {
+        renderTask(i, `Сила тока в лампе ${cur} А, сопротивление ${r} Ом. Какое напряжение на лампе?`, "U = I · R", u, "В", g1);
+    } else {
+        renderTask(i, `При напряжении ${u} В через прибор идет ток ${cur} А. Найдите сопротивление.`, "R = U / I", r, "Ом", g1);
+    }
+}
+
+// Секция 2: 20 задач
+for (let i = 21; i <= 40; i++) {
+    let mat = dataRho[Math.floor(Math.random() * dataRho.length)];
+    let l = Math.floor(Math.random() * 200 + 10);
+    let s = parseFloat((Math.random() * 4 + 0.5).toFixed(1));
+    let res = parseFloat((mat.val * l / s).toFixed(2));
+
+    let mode = i % 4;
+    if (mode === 1) {
+        renderTask(i, `Рассчитайте сопротивление провода из ${mat.name}, если его длина ${l} м, а сечение ${s} мм². (ρ = ${mat.val})`, "R = ρ · l / S", res, "Ом", g2);
+    } else if (mode === 2) {
+        renderTask(i, `Какой длины должен быть провод из ${mat.name} сечением ${s} мм², чтобы его R было ${res} Ом? (ρ = ${mat.val})`, "l = R · S / ρ", l, "м", g2);
+    } else if (mode === 3) {
+        renderTask(i, `Определите сечение провода из ${mat.name} длиной ${l} м, если его сопротивление ${res} Ом. (ρ = ${mat.val})`, "S = ρ · l / R", s, "мм²", g2);
+    } else {
+        renderTask(i, `Провод длиной ${l} м и сечением ${s} мм² имеет R = ${res} Ом. Найдите удельное сопротивление материала.`, "ρ = R · S / l", mat.val, "Ом·мм²/м", g2);
+    }
+}
+</script>
+
+</body>
+</html>
